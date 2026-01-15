@@ -1,0 +1,228 @@
+<UserControl x:Class="Cronos.Views.TimelineView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Cronos.ViewModels">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="📅 Timeline do Mundo" 
+                       FontSize="24" 
+                       FontWeight="Bold"
+                       Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock Text="Eventos cronológicos da sua campanha"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,4,0,0"/>
+        </StackPanel>
+        
+        <!-- Timeline Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="320"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Timeline Visual (Horizontal Scroll) -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,16,0">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Events}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Width="200" Margin="0,0,16,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <!-- Date Badge -->
+                                    <Border Grid.Row="0" 
+                                            Background="{StaticResource AccentBrush}"
+                                            CornerRadius="4"
+                                            Padding="8,4"
+                                            HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding GameDate}" 
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource PrimaryDarkBrush}"/>
+                                    </Border>
+                                    
+                                    <!-- Era Tag -->
+                                    <TextBlock Grid.Row="0" 
+                                               Text="{Binding Era}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                    
+                                    <!-- Connection Line -->
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12">
+                                        <Ellipse Width="12" Height="12" Fill="{StaticResource AccentBrush}"/>
+                                        <Rectangle Width="188" Height="2" Fill="#3a3a5e" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Event Card -->
+                                    <Border Grid.Row="2" 
+                                            Background="#252545"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            Cursor="Hand"
+                                            MouseLeftButtonUp="EventCard_Click">
+                                        <Border.Tag>
+                                            <Binding Path="."/>
+                                        </Border.Tag>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Title}" 
+                                                           FontWeight="SemiBold"
+                                                           FontSize="14"
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           TextWrapping="Wrap"/>
+                                                <TextBlock Text="🔒" 
+                                                           Margin="4,0,0,0"
+                                                           ToolTip="Evento Secreto">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSecret}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Description}" 
+                                                       FontSize="12"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       TextWrapping="Wrap"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       MaxHeight="60"
+                                                       Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            
+            <!-- Event Details / Editor -->
+            <Border Grid.Column="1" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Detalhes do Evento" 
+                                   FontWeight="SemiBold"
+                                   FontSize="16"
+                                   Margin="0,0,0,16"/>
+                        
+                        <!-- No selection state -->
+                        <TextBlock Text="Selecione um evento ou crie um novo"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontStyle="Italic">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEvent}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        
+                        <!-- Edit Form -->
+                        <StackPanel Visibility="{Binding SelectedEvent, Converter={StaticResource NullToVisibilityConverter}, FallbackValue=Collapsed}">
+                            <TextBlock Text="Título" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding SelectedEvent.Title, UpdateSourceTrigger=PropertyChanged}"/>
+                            
+                            <TextBlock Text="Data no Jogo" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                            <TextBox Text="{Binding SelectedEvent.GameDate, UpdateSourceTrigger=PropertyChanged}"/>
+                            
+                            <TextBlock Text="Era" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                            <TextBox Text="{Binding SelectedEvent.Era, UpdateSourceTrigger=PropertyChanged}"/>
+                            
+                            <TextBlock Text="Descrição" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                            <TextBox Text="{Binding SelectedEvent.Description, UpdateSourceTrigger=PropertyChanged}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="100"/>
+                            
+                            <CheckBox Content="Evento Secreto"
+                                      IsChecked="{Binding SelectedEvent.IsSecret}"
+                                      Margin="0,12,0,0"/>
+                            
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                <Button Content="💾 Salvar" 
+                                        Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding SaveEventCommand}"
+                                        Margin="0,0,8,0"/>
+                                <Button Content="🗑️ Excluir" 
+                                        Style="{StaticResource DangerButton}"
+                                        Command="{Binding DeleteEventCommand}"
+                                        CommandParameter="{Binding SelectedEvent}"/>
+                            </StackPanel>
+                            
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="⬅️" 
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding MoveEventUpCommand}"
+                                        ToolTip="Mover para esquerda"
+                                        Width="40"
+                                        Margin="0,0,4,0"/>
+                                <Button Content="➡️" 
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding MoveEventDownCommand}"
+                                        ToolTip="Mover para direita"
+                                        Width="40"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        
+        <!-- Add New Event -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBox Text="{Binding NewEventTitle, UpdateSourceTrigger=PropertyChanged}"
+                         Width="250"
+                         VerticalAlignment="Center">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="Tag" Value="Título do novo evento..."/>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <TextBox Text="{Binding NewEventDate, UpdateSourceTrigger=PropertyChanged}"
+                         Width="150"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                            <Setter Property="Tag" Value="Data no jogo..."/>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+                <Button Content="➕ Adicionar Evento"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding AddEventCommand}"
+                        Margin="16,0,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

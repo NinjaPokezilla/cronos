@@ -1,0 +1,84 @@
+﻿<Window x:Class="Cronos.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Cronos.Views"
+        Title="Cronos - RPG Timeline Manager" 
+        Height="800" Width="1200"
+        MinHeight="600" MinWidth="900"
+        Background="{StaticResource PrimaryDarkBrush}"
+        WindowStartupLocation="CenterScreen">
+    
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SecondaryDarkBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                
+                <!-- Logo/Title -->
+                <StackPanel Grid.Row="0" Margin="16,24,16,24">
+                    <TextBlock Text="⚔️ CRONOS" 
+                               FontSize="24" 
+                               FontWeight="Bold"
+                               Foreground="{StaticResource AccentBrush}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="RPG Timeline Manager" 
+                               FontSize="11" 
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+                
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1">
+                    <Button x:Name="BtnTimeline" Content="📅  Timeline" 
+                            Style="{StaticResource NavButton}"
+                            Click="BtnTimeline_Click"/>
+                    <Button x:Name="BtnDecisions" Content="🌳  Decisões" 
+                            Style="{StaticResource NavButton}"
+                            Click="BtnDecisions_Click"/>
+                    <Button x:Name="BtnNPCs" Content="👥  NPCs" 
+                            Style="{StaticResource NavButton}"
+                            Click="BtnNPCs_Click"/>
+                    <Button x:Name="BtnSession" Content="🎲  Sessão" 
+                            Style="{StaticResource NavButton}"
+                            Click="BtnSession_Click"/>
+                </StackPanel>
+                
+                <!-- Bottom Section -->
+                <StackPanel Grid.Row="2" Margin="16">
+                    <Button x:Name="BtnPresentation" 
+                            Content="👁️  Modo Apresentação" 
+                            Style="{StaticResource SecondaryButton}"
+                            Click="BtnPresentation_Click"/>
+                    <TextBlock x:Name="TxtCampaignName"
+                               Text="Nova Campanha"
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,12,0,0"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        
+        <!-- Main Content Area -->
+        <Border Grid.Column="1" Padding="24">
+            <Grid x:Name="ContentArea">
+                <!-- Views will be loaded here dynamically -->
+                <views:TimelineView x:Name="TimelineViewControl" Visibility="Visible"/>
+                <views:DecisionTreeView x:Name="DecisionViewControl" Visibility="Collapsed"/>
+                <views:NPCView x:Name="NPCViewControl" Visibility="Collapsed"/>
+                <views:SessionView x:Name="SessionViewControl" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
